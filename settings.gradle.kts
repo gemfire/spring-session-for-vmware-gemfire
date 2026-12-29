@@ -3,9 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.io.FileInputStream
-import java.util.*
-
 pluginManagement {
     repositories {
         val repositoryConfigFilePath = providers.gradleProperty("spring.gemfire.repositories").getOrElse(
@@ -38,29 +35,6 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "0.8.0"
 }
 
-dependencyResolutionManagement {
-    versionCatalogs {
-        create("libs") {
-            val properties = Properties()
-            properties.load(FileInputStream("gradle.properties"))
-            versionOverrideFromProperties(this, properties)
-        }
-    }
-}
-
-private fun versionOverrideFromProperty(versionCatalogBuilder: VersionCatalogBuilder, propertyName: String, propertiesFile: Properties): String {
-    val propertyValue = providers.systemProperty(propertyName).getOrElse(propertiesFile.getProperty(propertyName))
-
-    return versionCatalogBuilder.version(propertyName, propertyValue)
-}
-
-private fun versionOverrideFromProperties(versionCatalogBuilder: VersionCatalogBuilder, properties: Properties) {
-    versionOverrideFromProperty(versionCatalogBuilder, "gemfireVersion", properties)
-    versionOverrideFromProperty(versionCatalogBuilder, "springDataGemFireVersion", properties)
-}
-
 rootProject.name = "spring-session-gemfire"
 include("spring-session-data-gemfire")
 project(":spring-session-data-gemfire").name = "spring-session-data-gemfire"
-
-
