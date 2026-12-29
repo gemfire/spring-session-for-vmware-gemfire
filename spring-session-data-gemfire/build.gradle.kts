@@ -169,7 +169,7 @@ private fun getSpringSessionBaseVersion(): String {
 }
 
 private fun getGemFireBaseVersion(): String {
-    return getBaseVersion(property("gemfireVersion").toString())
+    return getBaseVersion(libs.versions.gemfireVersion.get())
 }
 
 private fun getBaseVersion(version: String): String {
