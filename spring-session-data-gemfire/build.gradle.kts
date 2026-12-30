@@ -165,7 +165,7 @@ tasks.getByName<Test>("integrationTest") {
 }
 
 private fun getSpringSessionBaseVersion(): String {
-    return getBaseVersion(property("baseSpringSessionVersion").toString())
+    return getBaseVersion(property("baseSpringVersion").toString())
 }
 
 private fun getGemFireBaseVersion(): String {
