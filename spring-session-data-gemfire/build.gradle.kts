@@ -131,10 +131,10 @@ tasks {
     dependsOn(named("javadocJar"))
     doLast {
       val storage =
-        StorageOptions.newBuilder().setProjectId(project.properties["docsGCSProject"].toString()).setCredentials(
-          GoogleCredentials.fromStream(FileInputStream(project.properties["docsGCSProjectCredentials"].toString()))).build().getService()
+        StorageOptions.newBuilder().setProjectId(project.findProperty("docsGCSProject").toString()).setCredentials(
+          GoogleCredentials.fromStream(FileInputStream(project.findProperty("docsGCSProjectCredentials").toString()))).build().getService()
       val blobId = BlobId.of(
-        project.properties["docsGCSBucket"].toString(),
+        project.findProperty("docsGCSBucket").toString(),
         "${publishingDetails.artifactName.get()}/${project.version}/${named("javadocJar").get().outputs.files.singleFile.name}"
       )
       val blobInfo = BlobInfo.newBuilder(blobId).build()
@@ -159,13 +159,13 @@ tasks.getByName<Test>("integrationTest") {
     dependsOn("testJar")
     forkEvery = 1
     maxParallelForks = 4
-    val springTestGemfireDockerImage: String by project
+    val springTestGemfireDockerImage = project.property("springTestGemfireDockerImage") as String
     systemProperty("spring.test.gemfire.docker.image", springTestGemfireDockerImage)
     systemProperty("TEST_JAR_PATH", tasks.getByName<Jar>("testJar").outputs.files.singleFile.absolutePath)
 }
 
 private fun getSpringSessionBaseVersion(): String {
-    return getBaseVersion(property("springSessionVersion").toString())
+    return getBaseVersion(property("baseSpringSessionVersion").toString())
 }
 
 private fun getGemFireBaseVersion(): String {
