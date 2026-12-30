@@ -50,11 +50,26 @@ dependencyResolutionManagement {
     }
     versionCatalogs {
         create("libs") {
+            overrideProperty("assertjVersion")
+            overrideProperty("awaitilityVersion")
+            overrideProperty("gemFireTestContainersVersion")
             overrideProperty("gemfireVersion")
+            overrideProperty("jakartaAnnotationApiVersion")
+            overrideProperty("jakartaServletApiVersion")
+            overrideProperty("jsr305Version")
+            overrideProperty("junitVersion")
+            overrideProperty("littlerobotsVersionCatalogUpdate")
+            overrideProperty("logbackVersion")
+            overrideProperty("lombokVersion")
+            overrideProperty("mockitoVersion")
+            overrideProperty("multithreadedtcVersion")
+            overrideProperty("nebulaFacetVersion")
+            overrideProperty("slf4jVersion")
             overrideProperty("springDataGemFireVersion")
-            overrideProperty("springVersion")
             overrideProperty("springSecurityVersion")
             overrideProperty("springSessionVersion")
+            overrideProperty("springShellVersion")
+            overrideProperty("springVersion")
         }
     }
 }
