@@ -14,8 +14,6 @@ plugins {
   id("maven-publish")
   alias(libs.plugins.littlerobots.version.catalog.update)
   id("gemfire-artifactory")
-  // vCU 1.x resolves catalog libraries from the root project, so it needs the repositories too.
-  id("commercial-repositories")
 }
 
 // Suppress warning from gemfire-artifactory plugin. We need the module to be on this project in order to get buildInfo
