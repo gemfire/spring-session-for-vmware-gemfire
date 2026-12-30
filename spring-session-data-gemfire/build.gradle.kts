@@ -22,7 +22,6 @@ plugins {
     alias(libs.plugins.lombok)
     alias(libs.plugins.nebula.facet)
     id("gemfire-repo-artifact-publishing")
-    id("commercial-repositories")
     id("gemfire-artifactory")
 }
 
@@ -39,16 +38,19 @@ tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.add("-parameters")
 }
 
+val baseGemFireVersion = project.property("baseGemFireVersion") as String
+val baseSpringVersion = project.property("baseSpringVersion") as String
+
 tasks.named<Javadoc>("javadoc") {
     title =
-        "Spring Session 3.3 for VMware GemFire ${getGemFireBaseVersion()} Java API Reference"
+        "Spring Session $baseSpringVersion for VMware GemFire $baseGemFireVersion Java API Reference"
     isFailOnError = false
 }
 
 publishingDetails {
-    artifactName.set("spring-session-3.3-gemfire-${getGemFireBaseVersion()}")
+    artifactName.set("spring-session-$baseSpringVersion-gemfire-$baseGemFireVersion")
     longName.set("Spring Session VMware GemFire")
-    description.set("Spring Session For VMware GemFire")
+    description.set("Spring Session $baseSpringVersion For VMware GemFire")
 }
 
 facets {
@@ -112,20 +114,6 @@ sourceSets {
     }
 }
 
-repositories {
-  if (providers.gradleProperty("useMavenCentral").getOrElse("false").toBoolean()) {
-    mavenCentral()
-  }
-  val additionalMavenRepoURLs = project.findProperty("additionalMavenRepoURLs").toString()
-  if (!additionalMavenRepoURLs.isNullOrBlank() && additionalMavenRepoURLs.isNotEmpty()) {
-    additionalMavenRepoURLs.split(",").forEach {
-      project.repositories.maven {
-        this.url = uri(it)
-      }
-    }
-  }
-}
-
 tasks {
   register("copyJavadocsToBucket") {
     dependsOn(named("javadocJar"))
@@ -162,22 +150,6 @@ tasks.getByName<Test>("integrationTest") {
     val springTestGemfireDockerImage = project.property("springTestGemfireDockerImage") as String
     systemProperty("spring.test.gemfire.docker.image", springTestGemfireDockerImage)
     systemProperty("TEST_JAR_PATH", tasks.getByName<Jar>("testJar").outputs.files.singleFile.absolutePath)
-}
-
-private fun getSpringSessionBaseVersion(): String {
-    return getBaseVersion(property("baseSpringVersion").toString())
-}
-
-private fun getGemFireBaseVersion(): String {
-    return getBaseVersion(libs.versions.gemfireVersion.get())
-}
-
-private fun getBaseVersion(version: String): String {
-    val split = version.split(".")
-    if (split.size < 2) {
-        throw RuntimeException("version is malformed")
-    }
-    return "${split[0]}.${split[1]}"
 }
 
 tasks.named<Test>("integrationTest") {

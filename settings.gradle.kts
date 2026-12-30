@@ -4,31 +4,36 @@
  */
 
 pluginManagement {
+    includeBuild("build-tools/gemfire-server-integration-test-plugin")
+    includeBuild("build-tools/publishing")
+    includeBuild("build-tools/convention-plugins")
     repositories {
         val repositoryConfigFilePath = providers.gradleProperty("spring.gemfire.repositories").getOrElse(
-            providers.environmentVariable("HOME").get() + "/.gradle/gradleRepositories.json"
+            "${providers.environmentVariable("HOME").get()}/.gradle/gradleRepositories.json"
         )
         val jsonString = File(repositoryConfigFilePath).readText(Charsets.UTF_8)
         val repositories = groovy.json.JsonSlurper().parseText(jsonString) as Map<*, *>
         (repositories["repositories"] as List<*>).filterNotNull().map { entry -> entry as Map<*, *> }
             .forEach { entry ->
-                maven {
-                    url = uri(entry["url"]!! as String)
-                    if (!entry["username"]?.toString().isNullOrBlank()) {
-                        credentials {
-                            username = entry["username"] as String
-                            password = entry["password"] as String
+                entry.apply {
+                    maven {
+                        url = uri(entry["url"]!! as String)
+                        if (!entry["username"]?.toString().isNullOrBlank()) {
+                            credentials {
+                                username = entry["username"] as String
+                                password = entry["password"] as String
+                            }
                         }
                     }
                 }
             }
+        if (providers.gradleProperty("useMavenLocal").getOrElse("true").toBoolean()) {
+            mavenLocal()
+        }
         if (providers.gradleProperty("useMavenCentral").getOrElse("false").toBoolean()) {
             gradlePluginPortal()
         }
     }
-    includeBuild("build-tools/gemfire-server-integration-test-plugin")
-    includeBuild("build-tools/publishing")
-    includeBuild("build-tools/convention-plugins")
 }
 
 plugins {
@@ -36,6 +41,13 @@ plugins {
 }
 
 dependencyResolutionManagement {
+    repositories {
+        addGemFireRepositories(
+            providers,
+            addMavenLocal = providers.gradleProperty("useMavenLocal").getOrElse("true").toBoolean(),
+            addMavenCentral = providers.gradleProperty("useMavenCentral").getOrElse("false").toBoolean()
+        )
+    }
     versionCatalogs {
         create("libs") {
             overrideProperty("antlrVersion")
@@ -76,10 +88,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "spring-session-data-gemfire"
-include(":spring-session-data-gemfire")
-project(":spring-session-data-gemfire").name = "spring-session-data-gemfire"
-
 // Gradle has no built-in way to override a version catalog value from the command line
 // (https://github.com/gradle/gradle/issues/20070). Overriding it in settings is the
 // supported approach: pass -P<versionName>=<version> or -D<versionName>=<version>.
@@ -93,3 +101,33 @@ fun VersionCatalogBuilder.overrideProperty(property: String) {
         version(property, value)
     }
 }
+
+fun org.gradle.api.artifacts.dsl.RepositoryHandler.addGemFireRepositories(
+    providers: org.gradle.api.provider.ProviderFactory,
+    addMavenLocal: Boolean = false,
+    addMavenCentral: Boolean = false
+) {
+    if (addMavenLocal) mavenLocal()
+    val configFilePath = providers.gradleProperty("spring.gemfire.repositories").getOrElse(
+        "${providers.environmentVariable("HOME").get()}/.gradle/gradleRepositories.json"
+    )
+    val jsonString = java.io.File(configFilePath).readText(Charsets.UTF_8)
+    val repos = groovy.json.JsonSlurper().parseText(jsonString) as Map<*, *>
+    (repos["repositories"] as List<*>).filterNotNull().map { it as Map<*, *> }
+        .forEach { entry ->
+            maven {
+                url = uri(entry["url"]!! as String)
+                if (!entry["username"]?.toString().isNullOrBlank()) {
+                    credentials {
+                        username = entry["username"] as String
+                        password = entry["password"] as String
+                    }
+                }
+            }
+        }
+    if (addMavenCentral) mavenCentral()
+}
+
+rootProject.name = "spring-session-gemfire"
+include("spring-session-data-gemfire")
+project(":spring-session-data-gemfire").name = "spring-session-data-gemfire"
