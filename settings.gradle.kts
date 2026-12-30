@@ -50,11 +50,37 @@ dependencyResolutionManagement {
     }
     versionCatalogs {
         create("libs") {
+            overrideProperty("antlrVersion")
+            overrideProperty("apacheLogging")
+            overrideProperty("apacheTaglibsVersion")
+            overrideProperty("assertjVersion")
+            overrideProperty("awaitilityVersion")
+            overrideProperty("gemFireTestContainersVersion")
             overrideProperty("gemfireVersion")
+            overrideProperty("jakartaAnnotationApiVersion")
+            overrideProperty("jakartaServletApiVersion")
+            overrideProperty("jakartaServletJspJstlApiVersion")
+            overrideProperty("jsr305Version")
+            overrideProperty("junitVersion")
+            overrideProperty("littlerobotsVersionCatalogUpdate")
+            overrideProperty("logbackVersion")
+            overrideProperty("lombokVersion")
+            overrideProperty("mockitoVersion")
+            overrideProperty("multithreadedtcVersion")
+            overrideProperty("nebulaFacetVersion")
+            overrideProperty("seleniumHTMLDriverVersion")
+            overrideProperty("seleniumVersion")
+            overrideProperty("slf4jVersion")
             overrideProperty("springDataGemFireVersion")
-            overrideProperty("springVersion")
             overrideProperty("springSecurityVersion")
             overrideProperty("springSessionVersion")
+            overrideProperty("springShellVersion")
+            overrideProperty("springVersion")
+            overrideProperty("webjarsBootstrapVersion")
+            overrideProperty("webjarsJqueryVersion")
+            overrideProperty("webjarsLocatorCoreVersion")
+            overrideProperty("webjarsLocatorVersion")
+            overrideProperty("webjarsTaglibVersion")
         }
     }
 }

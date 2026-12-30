@@ -42,8 +42,8 @@ tasks.withType<JavaCompile>().configureEach {
   options.compilerArgs.add("-parameters")
 }
 
-val baseGemFireVersion: String by project
-val baseSpringVersion: String by project
+val baseGemFireVersion = project.property("baseGemFireVersion") as String
+val baseSpringVersion = project.property("baseSpringVersion") as String
 
 tasks.named<Javadoc>("javadoc") {
   title =
@@ -136,10 +136,10 @@ tasks {
     dependsOn(named("javadocJar"))
     doLast {
       val storage =
-        StorageOptions.newBuilder().setProjectId(project.properties["docsGCSProject"].toString()).setCredentials(
-          GoogleCredentials.fromStream(FileInputStream(project.properties["docsGCSProjectCredentials"].toString()))).build().getService()
+        StorageOptions.newBuilder().setProjectId(project.findProperty("docsGCSProject").toString()).setCredentials(
+          GoogleCredentials.fromStream(FileInputStream(project.findProperty("docsGCSProjectCredentials").toString()))).build().getService()
       val blobId = BlobId.of(
-        project.properties["docsGCSBucket"].toString(),
+        project.findProperty("docsGCSBucket").toString(),
         "${publishingDetails.artifactName.get()}/${project.version}/${named("javadocJar").get().outputs.files.singleFile.name}"
       )
       val blobInfo = BlobInfo.newBuilder(blobId).build()
@@ -165,7 +165,7 @@ tasks.named<Test>("integrationTest",Test::class.java) {
   maxParallelForks = 1
   this.outputs.upToDateWhen { _ -> false }
 
-  val springTestGemfireDockerImage: String by project
+  val springTestGemfireDockerImage = project.property("springTestGemfireDockerImage") as String
   System.err.println("Spring Docker image: $springTestGemfireDockerImage")
   systemProperty("spring.test.gemfire.docker.image", springTestGemfireDockerImage)
   systemProperty("TEST_JAR_PATH", tasks.getByName<Jar>("testJar").outputs.files.singleFile.absolutePath)
