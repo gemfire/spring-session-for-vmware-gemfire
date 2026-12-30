@@ -85,12 +85,14 @@ dependencyResolutionManagement {
     }
 }
 
+// Gradle has no built-in way to override a version catalog value from the command line
+// (https://github.com/gradle/gradle/issues/20070). Overriding it in settings is the
+// supported approach: pass -P<versionName>=<version> or -D<versionName>=<version>.
 fun VersionCatalogBuilder.overrideProperty(property: String) {
     val value = System.getProperty(property)
         ?: (settings as? ExtensionAware)?.extensions?.extraProperties?.let {
             if (it.has(property)) it.get(property) as? String else null
         }
-
     if (value != null) {
         logger.debug("Overriding $property: $value")
         version(property, value)
