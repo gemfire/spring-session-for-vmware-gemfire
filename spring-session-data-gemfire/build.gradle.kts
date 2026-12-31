@@ -121,6 +121,16 @@ dependencies {
   }
 }
 
+// The testJar is loaded by the GemFire server/locator as an automatic module on the app class
+// loader. GemFire already ships Jackson in its own module (gemfire-internal-shared-libs), so a
+// second copy of jackson-annotations here produces
+// "JsonInclude$Value cannot be cast to JsonInclude$Value" in GeodeJsonMapper.
+configurations.named("testJarClasspath") {
+  exclude(group = "com.fasterxml.jackson.core")
+  exclude(group = "com.fasterxml.jackson")
+  exclude(group = "tools.jackson.core")
+}
+
 tasks {
   register("copyJavadocsToBucket") {
     dependsOn(named("javadocJar"))
